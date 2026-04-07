@@ -104,18 +104,12 @@ export default function Home() {
             </div>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-            {newMarketProperties.map((property, idx) => {
-              let className = "";
-              if (idx === 4) className = "hidden xl:flex";
-              if (idx === 5) className = "hidden lg:flex";
-              return (
-                <PropertyCard
-                  key={property.id}
-                  property={property}
-                  className={className}
-                />
-              );
-            })}
+            {newMarketProperties.map((property) => (
+              <PropertyCard
+                key={property.id}
+                property={property}
+              />
+            ))}
           </div>
           
           <div className="mt-12 text-center">
