@@ -1,20 +1,20 @@
 import Image from "next/image";
-import { Property } from "../data/mockData";
+import { Property } from "@/lib/types";
 
 interface PropertyCardProps {
   property: Property;
-  className?: string; // e.g., to pass generic hidden layout modifiers
+  className?: string;
 }
 
 export default function PropertyCard({ property, className = "" }: PropertyCardProps) {
   const isForRent = property.type === "RENT";
-  
+
   return (
     <article className={`bg-white dark:bg-white/5 rounded-xl overflow-hidden shadow-card hover:shadow-soft transition-all duration-300 group cursor-pointer h-full flex flex-col ${className}`}>
       <div className="relative aspect-[4/3] overflow-hidden">
         <Image
-          src={property.imageUrl}
-          alt={property.imageAlt}
+          src={property.image_url}
+          alt={property.image_alt}
           fill
           className="object-cover transition-transform duration-500 group-hover:scale-110"
         />
@@ -22,7 +22,7 @@ export default function PropertyCard({ property, className = "" }: PropertyCardP
           <span className="material-icons text-lg">favorite_border</span>
         </button>
         {property.tags && property.tags.length > 0 && (
-          <div className={`absolute bottom-3 left-3 text-white text-xs font-bold px-2 py-1 rounded ${isForRent ? 'bg-mosque/90' : 'bg-nordic-dark/90'}`}>
+          <div className={`absolute bottom-3 left-3 text-white text-xs font-bold px-2 py-1 rounded ${isForRent ? "bg-mosque/90" : "bg-nordic-dark/90"}`}>
             {property.tags[0]}
           </div>
         )}
@@ -30,7 +30,7 @@ export default function PropertyCard({ property, className = "" }: PropertyCardP
       <div className="p-4 flex flex-col flex-grow">
         <div className="flex justify-between items-baseline mb-2">
           <h3 className="font-bold text-lg text-nordic-dark dark:text-white">
-            {property.currency}{property.price.toLocaleString()}
+            {property.currency}{Number(property.price).toLocaleString()}
             {property.period && <span className="text-sm font-normal text-nordic-muted">/{property.period}</span>}
           </h3>
         </div>

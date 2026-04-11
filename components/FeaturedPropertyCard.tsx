@@ -1,15 +1,15 @@
 import Image from "next/image";
-import { Property } from "../data/mockData";
+import { Property } from "@/lib/types";
 
 export default function FeaturedPropertyCard({ property }: { property: Property }) {
   const isExclusive = property.tags?.includes("Exclusive");
-  
+
   return (
     <div className="group relative rounded-xl overflow-hidden shadow-soft bg-white dark:bg-white/5 cursor-pointer">
       <div className="aspect-[4/3] w-full overflow-hidden relative">
         <Image
-          src={property.imageUrl}
-          alt={property.imageAlt}
+          src={property.image_url}
+          alt={property.image_alt}
           fill
           className="object-cover transition-transform duration-700 group-hover:scale-105"
         />
@@ -25,7 +25,7 @@ export default function FeaturedPropertyCard({ property }: { property: Property 
           <div className="absolute bottom-0 inset-x-0 h-1/2 bg-gradient-to-t from-black/60 to-transparent opacity-60"></div>
         )}
       </div>
-      <div className={`p-6 ${isExclusive ? 'relative' : ''}`}>
+      <div className={`p-6 ${isExclusive ? "relative" : ""}`}>
         <div className="flex justify-between items-start mb-2">
           <div>
             <h3 className="text-xl font-medium text-nordic-dark dark:text-white group-hover:text-mosque transition-colors">
@@ -36,7 +36,7 @@ export default function FeaturedPropertyCard({ property }: { property: Property 
             </p>
           </div>
           <span className="text-xl font-semibold text-mosque dark:text-primary">
-            {property.currency}{property.price.toLocaleString()}
+            {property.currency}{Number(property.price).toLocaleString()}
             {property.period && <span className="text-sm font-normal text-nordic-muted">/{property.period}</span>}
           </span>
         </div>
@@ -48,7 +48,7 @@ export default function FeaturedPropertyCard({ property }: { property: Property 
             <span className="material-icons text-lg">bathtub</span> {property.baths} Baths
           </div>
           <div className="flex items-center gap-2 text-nordic-muted text-sm">
-            <span className="material-icons text-lg">square_foot</span> {property.area.toLocaleString()} m²
+            <span className="material-icons text-lg">square_foot</span> {Number(property.area).toLocaleString()} m²
           </div>
         </div>
       </div>

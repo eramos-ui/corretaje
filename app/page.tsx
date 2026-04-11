@@ -1,13 +1,47 @@
+import Link from "next/link";
 import Navbar from "@/components/Navbar";
-import { featuredProperties, newMarketProperties } from "@/data/mockData";
 import FeaturedPropertyCard from "@/components/FeaturedPropertyCard";
 import PropertyCard from "@/components/PropertyCard";
+import { supabase } from "@/lib/supabase";
+import { Property } from "@/lib/types";
 
-export default function Home() {
+const PAGE_SIZE = 8;
+
+export default async function Home({
+  searchParams,
+}: {
+  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
+}) {
+  const { page: pageParam = "1" } = await searchParams;
+  const currentPage = Math.max(1, Number(pageParam));
+  const from = (currentPage - 1) * PAGE_SIZE;
+  const to = from + PAGE_SIZE - 1;
+
+  // Fetch featured + paginated new-market properties in parallel
+  const [featuredRes, newMarketRes] = await Promise.all([
+    supabase
+      .from("properties")
+      .select("*")
+      .eq("is_featured", true)
+      .order("created_at", { ascending: true }),
+    supabase
+      .from("properties")
+      .select("*", { count: "exact" })
+      .eq("is_featured", false)
+      .order("created_at", { ascending: true })
+      .range(from, to),
+  ]);
+
+  const featuredProperties: Property[] = featuredRes.data ?? [];
+  const newMarketProperties: Property[] = newMarketRes.data ?? [];
+  const totalCount = newMarketRes.count ?? 0;
+  const totalPages = Math.ceil(totalCount / PAGE_SIZE);
+
   return (
     <>
       <Navbar />
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-20">
+        {/* Hero / Search */}
         <section className="py-12 md:py-16">
           <div className="max-w-3xl mx-auto text-center space-y-8">
             <h1 className="text-4xl md:text-5xl lg:text-6xl font-light text-nordic-dark dark:text-white leading-tight">
@@ -57,6 +91,7 @@ export default function Home() {
           </div>
         </section>
 
+        {/* Featured Collections */}
         <section className="mb-16">
           <div className="flex items-end justify-between mb-8">
             <div>
@@ -81,6 +116,7 @@ export default function Home() {
           </div>
         </section>
 
+        {/* New in Market */}
         <section>
           <div className="flex items-end justify-between mb-8">
             <div>
@@ -103,20 +139,73 @@ export default function Home() {
               </button>
             </div>
           </div>
+
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
             {newMarketProperties.map((property) => (
-              <PropertyCard
-                key={property.id}
-                property={property}
-              />
+              <PropertyCard key={property.id} property={property} />
             ))}
           </div>
-          
-          <div className="mt-12 text-center">
-            <button className="px-8 py-3 bg-white dark:bg-white/5 border border-nordic-dark/10 dark:border-white/10 hover:border-mosque hover:text-mosque text-nordic-dark dark:text-white font-medium rounded-lg transition-all hover:shadow-md">
-              Load more properties
-            </button>
-          </div>
+
+          {/* Server-side Pagination Controls */}
+          {totalPages > 1 && (
+            <div className="mt-12 flex items-center justify-center gap-4">
+              {/* Previous */}
+              {currentPage > 1 ? (
+                <Link
+                  href={`/?page=${currentPage - 1}`}
+                  className="flex items-center gap-2 px-5 py-2.5 rounded-lg bg-white dark:bg-white/5 border border-nordic-dark/10 dark:border-white/10 text-nordic-dark dark:text-white text-sm font-medium hover:border-mosque hover:text-mosque transition-all hover:shadow-md"
+                >
+                  <span className="material-icons text-sm">arrow_back</span>
+                  Previous
+                </Link>
+              ) : (
+                <span className="flex items-center gap-2 px-5 py-2.5 rounded-lg bg-white/50 dark:bg-white/[0.02] border border-nordic-dark/5 dark:border-white/5 text-nordic-muted text-sm font-medium cursor-not-allowed select-none">
+                  <span className="material-icons text-sm">arrow_back</span>
+                  Previous
+                </span>
+              )}
+
+              {/* Page indicator */}
+              <div className="flex items-center gap-2">
+                {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => (
+                  <Link
+                    key={p}
+                    href={`/?page=${p}`}
+                    className={`w-9 h-9 rounded-lg flex items-center justify-center text-sm font-medium transition-all ${
+                      p === currentPage
+                        ? "bg-mosque text-white shadow-lg shadow-mosque/20"
+                        : "bg-white dark:bg-white/5 border border-nordic-dark/10 dark:border-white/10 text-nordic-muted hover:border-mosque hover:text-mosque"
+                    }`}
+                  >
+                    {p}
+                  </Link>
+                ))}
+              </div>
+
+              {/* Next */}
+              {currentPage < totalPages ? (
+                <Link
+                  href={`/?page=${currentPage + 1}`}
+                  className="flex items-center gap-2 px-5 py-2.5 rounded-lg bg-white dark:bg-white/5 border border-nordic-dark/10 dark:border-white/10 text-nordic-dark dark:text-white text-sm font-medium hover:border-mosque hover:text-mosque transition-all hover:shadow-md"
+                >
+                  Next
+                  <span className="material-icons text-sm">arrow_forward</span>
+                </Link>
+              ) : (
+                <span className="flex items-center gap-2 px-5 py-2.5 rounded-lg bg-white/50 dark:bg-white/[0.02] border border-nordic-dark/5 dark:border-white/5 text-nordic-muted text-sm font-medium cursor-not-allowed select-none">
+                  Next
+                  <span className="material-icons text-sm">arrow_forward</span>
+                </span>
+              )}
+            </div>
+          )}
+
+          {/* Summary text */}
+          {totalCount > 0 && (
+            <p className="mt-4 text-center text-xs text-nordic-muted">
+              Showing {from + 1}–{Math.min(to + 1, totalCount)} of {totalCount} properties
+            </p>
+          )}
         </section>
       </main>
     </>
